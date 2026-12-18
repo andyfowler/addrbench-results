@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>addrbench results</title>
+<meta name="description" content="Geocoder benchmark results, made with addrbench.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-3.5 0 42 42'%3E%3Cg fill='%2314857a'%3E%3Cpath opacity='.7' d='M23.04 28.07 33.96 22.78 11.96 16.84 1.04 22.13Z'/%3E%3Cpath d='M23.04 29.77 23.04 28.07 1.04 22.13 1.04 23.83ZM22.99 29.76 21.54 29.37 21.54 40.15 22.99 40.54ZM2.99 24.36 2.99 35.14 4.44 35.53 4.44 24.75ZM29.19 36.45 30.64 36.84 30.64 26.09 29.19 26.8ZM10.64 31.44 12.09 31.83 12.09 26.82 10.64 26.42Z'/%3E%3Cpath fill-rule='evenodd' d='M17.5 1.46A9 9 0 0 0 8.5 10.46C8.5 15.46 17.5 22.46 17.5 22.46S26.5 15.46 26.5 10.46A9 9 0 0 0 17.5 1.46ZM17.5 6.76A3.7 3.7 0 0 1 17.5 14.16A3.7 3.7 0 0 1 17.5 6.76Z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* The colours and controls are those of addrbench's report.html (src/report/html/page.css). */
+:root{color-scheme:dark;
+  --page:#0d1117;--surface:#161b22;--raise:#1f262f;--line:#2b323c;--edge:#4c5664;
+  --ink:#eef1f5;--ink2:#a5afbc;--link:#8593a6;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --code:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 14.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased;print-color-adjust:exact}
+p{font-size:15px;line-height:1.6;margin:0 0 12px;max-width:70ch}
+h1,h2{font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:36px;letter-spacing:-.015em}h2{font-size:18px}
+a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--edge)}
+a:hover{text-decoration-color:var(--ink)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+code{font-family:var(--code);font-size:.95em}
+pre{font:12.5px/1.6 var(--code);background:var(--page);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:0 0 18px;white-space:pre;overflow-x:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.btn{font-size:13px;white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 12px;text-decoration:none}
+.btn:hover{background:var(--raise)}
+
+.top{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:24px;align-items:center;padding-top:10px;padding-bottom:10px}
+.top nav{display:flex;gap:16px;flex:1;font-size:13px}
+.top nav a{text-decoration:none;color:var(--ink2)}.top nav a:hover{color:var(--ink)}
+.logo{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}
+.hero{padding:40px 0 4px}.hero h1{margin-bottom:6px}.hero p{color:var(--ink2);font-size:16px;margin-bottom:22px}
+.caps{display:flex;flex-wrap:wrap;gap:8px}
+.cap{background:var(--surface);border:1px solid var(--edge);border-radius:999px;padding:4px 13px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.cap:hover{border-color:var(--ink2)}
+.cap[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0d1117;font-weight:600}
+.foot{border-top:1px solid var(--line);margin-top:48px;padding:24px 0 64px;color:var(--ink2)}.foot p{font-size:13px}
+
+/* the results */
+#results{margin-top:34px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{padding:0;text-align:right;vertical-align:middle;font-weight:400}
+thead th{font-size:13px;color:var(--ink2);padding:0 0 10px;vertical-align:bottom}
+thead th:nth-child(1){width:12%}thead th:nth-child(2){width:20%}thead th:nth-child(4){width:12%}thead th:nth-child(5){width:11%}thead th:nth-child(6){width:17%}
+th:nth-child(-n+3),tbody th,.when,.note{text-align:left}
+thead button{background:none;border:0;padding:0;color:inherit;cursor:pointer}
+thead button:hover{color:var(--ink)}th[aria-sort] button{color:var(--ink);font-weight:700}
+tbody{border-top:1px solid var(--line)}
+tbody tr>*{padding-top:8px;padding-bottom:8px}
+tbody tr:first-child>*{padding-top:17px}tbody tr:last-child>*,tbody [rowspan]{padding-bottom:17px}
+/* what several geocoders share stands beside the first */
+tbody [rowspan]:not([rowspan='1']){vertical-align:top}
+.geo{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:center;padding-right:16px}
+.icon{grid-row:1/3;width:30px;height:30px;object-fit:contain}
+.icon.none{display:grid;place-items:center;border-radius:7px;background:var(--raise);color:var(--ink2);font-size:14px;font-weight:600}
+.name{justify-self:start;font-size:17px;font-weight:600;line-height:1.35;text-decoration:underline 1.5px var(--link);text-underline-offset:5px}
+.ver{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.num{font-variant-numeric:tabular-nums;font-size:16px}.p0{font-size:25px;font-weight:700;line-height:1}
+.note{color:var(--ink2);font-size:14px}
+.when{font-size:13.5px;color:var(--ink2);white-space:nowrap}.when span,.conf span{display:block}
+.conf{font-size:14px}
+/* a drawn ✅, as not every system has the emoji */
+.tick{display:inline-block;width:16px;height:16px;margin-left:7px;vertical-align:-3px;border-radius:4px;background:#18a18d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.7 2.7L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.conf span+span{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.empty{color:var(--ink2)}
+#tip{position:fixed;z-index:60;pointer-events:none;display:none;max-width:300px;background:#05080c;border:1px solid var(--edge);border-radius:6px;padding:8px 10px;font-size:12.5px;line-height:1.45;white-space:pre-line}
+
+/* how to submit */
+.sec{margin-top:48px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.sec summary{display:flex;align-items:center;padding:15px 20px;border-radius:8px;cursor:pointer;list-style:none}
+.sec summary::-webkit-details-marker{display:none}.sec summary:hover{background:var(--raise)}
+.sec details[open]>summary{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+.mk{width:20px;flex:none}
+.mk::before{content:"";display:inline-block;width:6px;height:6px;border:solid var(--ink2);border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);margin:0 11px 2px 2px}
+details[open]>summary .mk::before{transform:rotate(45deg) translate(-1px,-1px)}
+.in{padding:18px 20px 8px}.in p{margin-bottom:8px}.in p:last-child{margin-bottom:14px}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:760px){
+  html{scroll-padding-top:60px}.wrap{padding:0 16px}h1{font-size:26px}.logo{font-size:17px}.hero{padding-top:26px}
+  .top .wrap{gap:14px}.top nav{display:none}.top .btn{margin-left:auto}
+  table,thead{display:block}thead tr{display:flex;gap:18px}thead th{width:auto!important}thead th:nth-child(2),thead th:nth-child(3),thead th:nth-child(6){display:none}
+  tbody{display:grid;grid-template-columns:auto auto 1fr;gap:10px 22px;padding:16px 0}tbody tr{display:contents}tbody tr>*{padding:0!important}
+  tbody th,.when{grid-column:1/-1}.when span{display:inline}.when span+span::before{content:" · "}.num{text-align:left}.num,.p0{font-size:20px;line-height:1.2}
+  .num::after{content:attr(data-l);display:block;font-size:11.5px;font-weight:400;line-height:1.5;color:var(--ink2);white-space:nowrap}
+  .note{order:1;grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><svg viewBox="0 0 35 42" width="30" height="36" aria-hidden="true"><path fill="#0c423b" d="M7.61 22.5 14.79 19.02 27.39 22.42 20.21 25.9Z"/><path fill="#0f5d53" d="M33.96 24.48 33.96 22.78 23.04 28.07 23.04 29.77ZM24.37 29.13 23.04 29.77 22.99 29.76 22.99 40.54 24.37 39.88ZM4.44 24.75 4.44 35.53 5.82 34.87 5.82 25.12ZM30.64 36.84 32.01 36.17 32.01 25.43 30.64 26.09ZM12.09 31.83 13.46 31.16 13.46 27.19 12.09 26.82Z"/><path fill="#127a6b" d="M23.04 28.07 33.96 22.78 11.96 16.84 1.04 22.13ZM7.61 22.5 14.79 19.02 27.39 22.42 20.21 25.9Z"/><path fill="#18a18d" d="M23.04 29.77 23.04 28.07 1.04 22.13 1.04 23.83ZM22.99 29.76 21.54 29.37 21.54 40.15 22.99 40.54ZM2.99 24.36 2.99 35.14 4.44 35.53 4.44 24.75ZM29.19 36.45 30.64 36.84 30.64 26.09 29.19 26.8ZM10.64 31.44 12.09 31.83 12.09 26.82 10.64 26.42Z"/><path fill="#c4f3e9" stroke="#0d1117" stroke-width="1.6" paint-order="stroke" d="M17.5 1.46A9 9 0 0 0 8.5 10.46C8.5 15.46 17.5 22.46 17.5 22.46S26.5 15.46 26.5 10.46A9 9 0 0 0 17.5 1.46Z"/><circle fill="#0d1117" cx="17.5" cy="10.46" r="3.7"/></svg>addrbench results</a>
+  <nav><a href="https://github.com/andyfowler/addrbench">About addrbench</a><a href="index.json">index.json</a></nav>
+  <a class="btn" href="#submit">Submit a result</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Geocoder benchmark results</h1>
+    <p>Made with <a href="https://github.com/andyfowler/addrbench">addrbench</a>.</p>
+    <div class="caps" id="filter"></div>
+  </section>
+  <div id="results"><noscript><p class="empty">This page needs JavaScript. <a href="index.json">index.json</a> has the same results.</p></noscript></div>
+
+  <section class="sec" id="submit"><details><summary><span class="mk"></span><h2>Submit a result</h2></summary><div class="in">
+    <p>Run the <a href="https://github.com/andyfowler/addrbench#quick-start-the-standard-benchmark">standard benchmark</a> against your geocoder:</p>
+<pre>addrbench sample all
+addrbench run nominatim --base-url http://localhost:8080
+addrbench report</pre>
+    <p>Fork <a href="https://github.com/andyfowler/addrbench-results">addrbench-results</a> and add a folder with the report and a short <code>result.toml</code>:</p>
+<pre>results/nominatim-2026-12-18/
+  report.html
+  report.json
+  result.toml</pre>
+<pre># result.toml
+note = "Full planet in the mediagis Docker image, with upstream defaults."
+by = "your-github-username"</pre>
+    <p>Open a pull request. Your result appears here once it's merged. The <a href="https://github.com/andyfowler/addrbench-results#readme">README</a> has the details.</p>
+  </div></details></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Results are published as submitted, and haven't been repeated by addrbench. Geocoder icons belong to their projects, which don't endorse addrbench. Reports contain data from All The Places, GLEIF and OpenAlex (CC0) and Foursquare Open Source Places (© Foursquare Labs, <a href="https://github.com/andyfowler/addrbench/tree/main/sources/fsq">Apache 2.0</a>).</p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* Draws the page from index.json, which build.py writes. */
+'use strict';
+const $ = (selector, root = document) => root.querySelector(selector);
+// h('div.a.b', {attributes}, children...): null and false are skipped; text is never read as HTML
+function h(tag, attrs, ...kids) {
+  const [name, ...classes] = tag.split('.');
+  const el = document.createElement(name);
+  if (classes.length) el.className = classes.join(' ');
+  if (attrs && (attrs.nodeType || typeof attrs !== 'object' || Array.isArray(attrs))) { kids.unshift(attrs); attrs = null; }
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'style') el.style.cssText = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...kids.flat(9).filter((x) => x != null && x !== false));
+  return el;
+}
+
+/* ---------- names and numbers ---------- */
+// geocoders by name and icon (icons/README.md). Any other goes by its label and first letter.
+const KNOWN = {
+  nominatim: ['Nominatim', 'nominatim.png'], opengeocoding: ['OpenGeocoding', 'opengeocoding.svg'], pelias: ['Pelias', 'pelias.png'],
+  photon: ['Photon', 'photon.png'], tachyon: ['Tachyon', 'tachyon.svg'], census: ['US Census'],
+};
+const SOURCE = { atp: 'alltheplaces', fsq: 'foursquare', lei: 'gleif', uls: 'fcc' };
+const kind = (g) => (g.adapter.startsWith('builtin:') ? g.adapter.slice(8) : g.name);
+const title = (k) => KNOWN[k]?.[0] || k[0].toUpperCase() + k.slice(1);
+const label = (g) => title(g.name);
+const icon = (g) => (KNOWN[kind(g)]?.[1] ? h('img.icon', { src: 'icons/' + KNOWN[kind(g)][1], alt: '' }) : h('span.icon.none', { 'aria-hidden': 'true' }, label(g)[0]));
+// as in report.html: the version up to its first parenthesis or comma, else its first x.y.z, else its last word
+function version(g) {
+  const full = g.version || '';
+  let v = full.split(/ \(|, /)[0].trim();
+  if (v.toLowerCase().startsWith(g.name + ' ')) v = v.slice(g.name.length + 1);
+  if (v.includes(' ') || v.length > 16) v = full.match(/\bv?\d+\.\d+(?:\.\d+)?\b/)?.[0] || v.split(' ').pop();
+  if (v.length > 15) v = v.slice(0, 14) + '…';
+  return /^\d/.test(v) ? 'v' + v : v;
+}
+const share = (x, n) => (n >= 20 ? x / n : NaN); // too few to score, as in the reports
+const pct = (x) => (Number.isNaN(x) ? '–' : (x * 100).toFixed(1) + '%');
+const nf = (x) => x.toLocaleString('en-US');
+const day = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const country = (c) => new Intl.DisplayNames('en', { type: 'region' }).of(c);
+
+/* ---------- a geocoder's scores ---------- */
+const within = (g) => share(g.within_100m, g.located);
+const house = (g) => share(g.house, g.scored);
+const located = (g) => !Number.isNaN(within(g));
+
+/* ---------- a result ---------- */
+function result(r) {
+  const report = `results/${r.id}/report.html`;
+  const several = r.geocoders.length > 1;
+  const ranked = [...r.geocoders].sort((a, b) => (located(a) ? within(b) - within(a) : house(b) - house(a)));
+  const rows = { rowspan: ranked.length };
+  return h('tbody', ranked.map((g, i) => h('tr',
+    i === 0 && h('td.when', rows, h('span', day(r.date)), h('span', h('a', { href: 'https://github.com/' + r.by }, r.by))),
+    h('th', { scope: 'row' }, h('div.geo', icon(g),
+      h('a.name', { href: report + (several ? '?geocoder=' + encodeURIComponent(g.name) : '') }, label(g)),
+      g.version && h('span.ver', h('span', { 'data-tip': g.version }, version(g))))),
+    i === 0 && h('td.note', rows, r.note,
+      several && [' ', h('a', { href: report }, 'Compare them')],
+      r.link && [' ', h('a', { href: r.link, rel: 'nofollow' }, 'More')]),
+    h('td.num.p0', { 'data-l': 'Within 100 m' }, pct(within(g))),
+    h('td.num', { 'data-l': 'House match' }, pct(house(g))),
+    i === 0 && h('td.conf', rows, configuration(r)))));
+}
+// the standard benchmark, or else how many addresses, from where
+function configuration(r) {
+  if (r.standard) return h('span', { 'data-tip': TIP.standard, tabindex: 0 }, 'Standard', h('i.tick', { 'aria-hidden': 'true' }));
+  const sources = r.sources.length > 2 ? `${r.sources.length} sources` : r.sources.map((s) => SOURCE[s.source] || s.source).join(', ');
+  return [h('span', nf(r.addresses) + ' addresses'), h('span', [sources, r.countries.map(country).join(', ')].filter(Boolean).join(' · '))];
+}
+
+/* ---------- the page ---------- */
+const TIP = {
+  standard: '350,000 addresses: 50,000 from each of seven sources, drawn the same way for everyone. alltheplaces and fcc publish new data every week, so runs from different weeks may not have exactly the same addresses.',
+  within: "Answers within 100 m of the source's own location, as a share of all addresses that have one. Only alltheplaces and foursquare do.",
+  house: 'Answers the geocoder says are for the exact house, as a share of all addresses. This is its own claim, not checked.',
+};
+// newest first to begin with: results on different addresses can't be ranked fairly
+const SORT = {
+  date: ['Submitted', (gs, r) => Date.parse(r.date)],
+  within: ['Within 100 m', (gs) => Math.max(...gs.map((g) => within(g) || 0))],
+  house: ['House match', (gs) => Math.max(...gs.map((g) => house(g) || 0))],
+};
+let all = [], only = null, sort = 'date';
+
+function draw() {
+  const value = (r, key) => SORT[key][1](r.geocoders.filter((g) => !only || kind(g) === only), r);
+  const rows = all.filter((r) => !only || r.geocoders.some((g) => kind(g) === only))
+    .sort((a, b) => value(b, sort) - value(a, sort) || value(b, 'within') - value(a, 'within'));
+  const by = (key) => h('th', { 'aria-sort': key === sort && 'descending', 'data-tip': TIP[key] },
+    h('button', { type: 'button', onclick: () => { sort = key; draw(); } }, SORT[key][0]));
+  $('#results').replaceChildren(h('table',
+    h('thead', h('tr', by('date'), h('th', 'Geocoder'), h('th', 'Notes'), by('within'), by('house'), h('th', 'Configuration'))),
+    rows.map(result)));
+  const found = [...new Set(all.flatMap((r) => r.geocoders.map(kind)))].sort((a, b) => title(a).localeCompare(title(b)));
+  $('#filter').replaceChildren(...(all.length > 1 && found.length > 1 ? [null, ...found] : []).map((k) =>
+    h('button.cap', { type: 'button', 'aria-pressed': String(k === only), onclick: () => { only = k; draw(); } }, k ? title(k) : 'All')));
+}
+
+// one tooltip, for anything with data-tip, by mouse, keyboard or touch
+const tip = $('#tip');
+function show(e) {
+  const on = e.target.closest?.('[data-tip]');
+  tip.style.display = on ? 'block' : 'none';
+  if (!on) return;
+  tip.textContent = on.dataset.tip;
+  const at = on.getBoundingClientRect(), box = tip.getBoundingClientRect();
+  const x = e.clientX ?? at.left;
+  tip.style.left = Math.max(8, Math.min(x, innerWidth - box.width - 8)) + 'px';
+  tip.style.top = (at.bottom + box.height + 16 < innerHeight ? at.bottom + 8 : at.top - box.height - 8) + 'px';
+}
+for (const on of ['mouseover', 'focusin', 'click']) document.addEventListener(on, show);
+document.addEventListener('focusout', () => { tip.style.display = 'none'; });
+
+const opened = () => { if (location.hash === '#submit') { $('#submit details').open = true; $('#submit').scrollIntoView(); } };
+addEventListener('hashchange', opened);
+$('.top .btn').addEventListener('click', () => { $('#submit details').open = true; });
+fetch('index.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((index) => { all = index.results; draw(); opened(); })
+  .catch((e) => $('#results').replaceChildren(h('p.empty', `Could not load index.json (${e.message}).`)));
+</script>
+</body>
+</html>

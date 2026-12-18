@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+	<title>OpenGeocoding</title>
+	<rect width="40" height="40" rx="9" fill="#020617" />
+	<defs>
+		<linearGradient id="pin" x1="7" y1="6" x2="33" y2="36" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#67e8f9" />
+			<stop offset="1" stop-color="#818cf8" />
+		</linearGradient>
+	</defs>
+	<path
+		d="M30.4 10.8A12.8 12.8 0 0 0 7.2 18.8C7.2 27.2 20 36.4 20 36.4S32.8 27.2 32.8 18.8H20.8"
+		stroke="url(#pin)"
+		stroke-width="3.2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	/>
+</svg>
