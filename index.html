@@ -153,7 +153,7 @@ function h(tag, attrs, ...kids) {
 // geocoders by name and icon (icons/README.md). Any other goes by its label and first letter.
 const KNOWN = {
   nominatim: ['Nominatim', 'nominatim.png'], opengeocoding: ['OpenGeocoding', 'opengeocoding.svg'], pelias: ['Pelias', 'pelias.png'],
-  photon: ['Photon', 'photon.png'], tachyon: ['Tachyon', 'tachyon.svg'], census: ['US Census'],
+  photon: ['Photon', 'photon.png'], tachyon: ['Tachyon', 'tachyon.svg'], census: ['US Census', 'census.png'],
 };
 const SOURCE = { atp: 'alltheplaces', fsq: 'foursquare', lei: 'gleif', uls: 'fcc' };
 const kind = (g) => (g.adapter.startsWith('builtin:') ? g.adapter.slice(8) : g.name);
@@ -165,6 +165,7 @@ function version(g) {
   const full = g.version || '';
   let v = full.split(/ \(|, /)[0].trim();
   if (v.toLowerCase().startsWith(g.name + ' ')) v = v.slice(g.name.length + 1);
+  if (g.name === 'census') v = full.match(/ACS\d{4}/)?.[0] || v; // its dated benchmark
   if (v.includes(' ') || v.length > 16) v = full.match(/\bv?\d+\.\d+(?:\.\d+)?\b/)?.[0] || v.split(' ').pop();
   if (v.length > 15) v = v.slice(0, 14) + '…';
   return /^\d/.test(v) ? 'v' + v : v;

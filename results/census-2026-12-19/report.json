@@ -1,0 +1,270 @@
+{
+  "schema": 4,
+  "tool": "0.1.0",
+  "run": "2026-12-19",
+  "commands": [
+    "addrbench sample uls --snapshot 2026-12-13 --seed 1 --size 50000 --max-source-share 1 --max-country-share 1 --max-per-address 1",
+    "addrbench run census --base-url https://geocoding.geo.census.gov --name uls-50k,ppp-50k --forms line,made-up-number --system-label 'Public_AR_ACS2026 benchmark (remote public service)' --concurrency 4",
+    "addrbench sample ppp --snapshot 240930 --seed 1 --size 50000 --max-source-share 1 --max-country-share 1 --max-per-address 1",
+    "addrbench report --name uls-50k,ppp-50k --system census"
+  ],
+  "machine": {
+    "cpu": "AMD Ryzen Threadripper PRO 3945WX 12-Cores",
+    "cores": 12,
+    "threads": 24,
+    "memory_gb": 247,
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-38-generic",
+    "load_1m": 16.15
+  },
+  "batches": [
+    {
+      "id": "uls-50k",
+      "corpus": "uls",
+      "title": "FCC amateur radio licensees",
+      "class": "fetch-only",
+      "snapshot": "2026-12-13",
+      "seed": 1,
+      "rows": 50000,
+      "size": 50000,
+      "countries": [],
+      "named_only": false,
+      "max_source_share": 1.0,
+      "max_country_share": 1.0,
+      "max_per_address": 1,
+      "sources": 1,
+      "largest_source": "uls",
+      "largest_share": 1.0,
+      "reference": "none",
+      "command": "addrbench sample uls --snapshot 2026-12-13 --seed 1 --size 50000 --max-source-share 1 --max-country-share 1 --max-per-address 1",
+      "country_rows": [
+        {
+          "country": "US",
+          "rows": 50000
+        }
+      ]
+    },
+    {
+      "id": "ppp-50k",
+      "corpus": "ppp",
+      "title": "SBA Paycheck Protection Program borrowers",
+      "class": "fetch-only",
+      "snapshot": "240930",
+      "seed": 1,
+      "rows": 50000,
+      "size": 50000,
+      "countries": [],
+      "named_only": false,
+      "max_source_share": 1.0,
+      "max_country_share": 1.0,
+      "max_per_address": 1,
+      "sources": 1,
+      "largest_source": "ppp",
+      "largest_share": 1.0,
+      "reference": "none",
+      "command": "addrbench sample ppp --snapshot 240930 --seed 1 --size 50000 --max-source-share 1 --max-country-share 1 --max-per-address 1",
+      "country_rows": [
+        {
+          "country": "US",
+          "rows": 50000
+        }
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "name": "census",
+      "version": "Public_AR_ACS2026 benchmark (remote public service)",
+      "hosting": "remote",
+      "countries": [
+        "US"
+      ],
+      "config_hash": "d6c73a4a4ef5",
+      "adapter": "builtin:census"
+    }
+  ],
+  "accuracy": [
+    {
+      "batch": "uls-50k",
+      "system": "census",
+      "form": "line",
+      "rows": 50000,
+      "out_of_coverage": 0,
+      "counted": 50000,
+      "missing": 0,
+      "outcomes": {
+        "http_error": 0.0,
+        "match": 0.95144,
+        "no_match": 0.04852,
+        "parse_error": 0.00002,
+        "timeout": 0.00002
+      },
+      "answered": 0.95144,
+      "no_match": 0.04852,
+      "errors": 0.00004,
+      "levels": {
+        "interpolated": 0.95144
+      },
+      "house_level": 0.95144,
+      "house_within_100m": null,
+      "house_over_10km": null,
+      "country_checked": 0,
+      "wrong_country": null,
+      "house_same_number": 0.94282,
+      "with_reference": 0,
+      "within_m": null,
+      "within_m_answered": null,
+      "p50_m": null,
+      "p95_m": null,
+      "distance_cdf": [],
+      "latency_p50_ms": 112.897,
+      "latency_p90_ms": 131.639,
+      "latency_p99_ms": 383.191,
+      "same_all_forms": null,
+      "consistency_rows": 0,
+      "consistency_forms": 0,
+      "mutations_from_field": 0,
+      "mutations_inferred": 0,
+      "mutations_unverified": 0,
+      "made_up_at_house": null,
+      "made_up_echoed": null
+    },
+    {
+      "batch": "ppp-50k",
+      "system": "census",
+      "form": "line",
+      "rows": 50000,
+      "out_of_coverage": 0,
+      "counted": 50000,
+      "missing": 0,
+      "outcomes": {
+        "http_error": 0.0,
+        "match": 0.93206,
+        "no_match": 0.06784,
+        "parse_error": 0.00006,
+        "timeout": 0.00004
+      },
+      "answered": 0.93206,
+      "no_match": 0.06784,
+      "errors": 0.0001,
+      "levels": {
+        "interpolated": 0.93206
+      },
+      "house_level": 0.93206,
+      "house_within_100m": null,
+      "house_over_10km": null,
+      "country_checked": 0,
+      "wrong_country": null,
+      "house_same_number": 0.92394,
+      "with_reference": 0,
+      "within_m": null,
+      "within_m_answered": null,
+      "p50_m": null,
+      "p95_m": null,
+      "distance_cdf": [],
+      "latency_p50_ms": 115.05,
+      "latency_p90_ms": 134.688,
+      "latency_p99_ms": 384.155,
+      "same_all_forms": null,
+      "consistency_rows": 0,
+      "consistency_forms": 0,
+      "mutations_from_field": 0,
+      "mutations_inferred": 0,
+      "mutations_unverified": 0,
+      "made_up_at_house": null,
+      "made_up_echoed": null
+    }
+  ],
+  "by_country": [],
+  "country_counts": [
+    {
+      "batch": "uls-50k",
+      "system": "census",
+      "country": "US",
+      "counted": 50000,
+      "answered": 47572,
+      "house_level": 47572,
+      "with_reference": 0,
+      "answered_with_reference": 0,
+      "within_100m": 0,
+      "within_1km": 0,
+      "within_10km": 0,
+      "country_checked": 0,
+      "wrong_country": 0
+    },
+    {
+      "batch": "ppp-50k",
+      "system": "census",
+      "country": "US",
+      "counted": 50000,
+      "answered": 46603,
+      "house_level": 46603,
+      "with_reference": 0,
+      "answered_with_reference": 0,
+      "within_100m": 0,
+      "within_1km": 0,
+      "within_10km": 0,
+      "country_checked": 0,
+      "wrong_country": 0
+    }
+  ],
+  "paired_forms": [],
+  "latency": [
+    {
+      "system": "census",
+      "requests": 100000,
+      "p50_ms": 113.972,
+      "p90_ms": 133.435,
+      "p99_ms": 383.678
+    }
+  ],
+  "runs": [
+    {
+      "batch": "uls-50k",
+      "system": "census",
+      "started": "2026-12-19T17:54:38Z",
+      "finished": "2026-12-19T19:17:58Z",
+      "concurrency": 4
+    },
+    {
+      "batch": "ppp-50k",
+      "system": "census",
+      "started": "2026-12-19T19:17:58Z",
+      "finished": "2026-12-19T20:41:19Z",
+      "concurrency": 4
+    }
+  ],
+  "agreement": [],
+  "agreement_counts": [],
+  "speed": [],
+  "speed_summary": [
+    {
+      "system": "census",
+      "batch": "uls-50k",
+      "held_rate": null,
+      "vcpus": 0,
+      "per_vcpu": null,
+      "warmup_s": 0.0,
+      "duration_s": 0.0,
+      "remote": true,
+      "one_at_a_time_p50_ms": 112.897,
+      "one_at_a_time_p99_ms": 383.191,
+      "command": ""
+    },
+    {
+      "system": "census",
+      "batch": "ppp-50k",
+      "held_rate": null,
+      "vcpus": 0,
+      "per_vcpu": null,
+      "warmup_s": 0.0,
+      "duration_s": 0.0,
+      "remote": true,
+      "one_at_a_time_p50_ms": 115.05,
+      "one_at_a_time_p99_ms": 384.155,
+      "command": ""
+    }
+  ],
+  "misses": [],
+  "miss_files": []
+}
