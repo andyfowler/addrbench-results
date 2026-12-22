@@ -49,6 +49,10 @@ link = "https://example.com/how-we-built-it"
 
 `atp` and `uls` publish new data every week, so two standard runs may not have exactly the same addresses. Compare their `release` in `sources` to check.
 
+## Text versions
+
+The pages need JavaScript, so `build.py` also writes the main figures as Markdown, for AI agents and other tools that don't run a browser: [`index.md`](https://andyfowler.github.io/addrbench-results/index.md) for the list, and `report.md` beside each `report.html`. The same text is in each page's HTML, so fetching the page works too. It's made from `report.json`, so there's nothing extra to submit.
+
 ## Looking after the site
 
 Pages are published by the workflow in `.github/workflows/site.yml`.
