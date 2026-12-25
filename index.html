@@ -210,7 +210,7 @@ function configuration(r) {
 const TIP = {
   standard: '350,000 addresses: 50,000 from each of seven sources, drawn the same way for everyone. alltheplaces and fcc publish new data every week, so runs from different weeks may not have exactly the same addresses.',
   within: "Answers within 100 m of the source's own location, as a share of all addresses that have one. Only alltheplaces and foursquare do.",
-  house: 'Answers the geocoder says are for the exact house, as a share of all addresses. This is its own claim, not checked.',
+  house: 'Answers the geocoder says are for the house, as a share of all addresses. From addrbench 0.1.2 on, an answer with a different house number doesn\'t count.',
 };
 // newest first to begin with: results on different addresses can't be ranked fairly
 const SORT = {
