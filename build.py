@@ -26,6 +26,7 @@ PAGES = {
     "05d1de9b1a0a606a": "0.1.0, not released yet",
 }
 SCHEMA = 4  # of report.json
+HOUSE_NUMBERS = "From addrbench 0.1.2 on, an answer with a different house number doesn't count. "
 
 # `addrbench sample all`: this many addresses from each source, with seed 1 and no filters.
 STANDARD = {"atp", "fsq", "lei", "openalex", "uspto", "uls", "ppp"}
@@ -82,13 +83,19 @@ def plain(batch):
     return {k: v for k, v in batch.items() if k != "examples"}
 
 
+def count(c, field):
+    """A figure of country_counts. Until 0.1.2, addrbench had no house_match, and its reports show
+    house_level as the house match, which includes answers with another house number."""
+    return c["house_level"] if field == "house_match" and c.get(field) is None else c[field]
+
+
 def page_counts(report):
     """country_counts as report.html holds them: batches and systems by their place in the report."""
     batch = {b["id"]: i for i, b in enumerate(report["batches"])}
     system = {s["name"]: i for i, s in enumerate(report["systems"])}
-    fields = ("country", "counted", "answered", "house_level", "with_reference", "answered_with_reference",
+    fields = ("country", "counted", "answered", "house_match", "with_reference", "answered_with_reference",
               "within_100m", "within_1km", "within_10km", "wrong_country")
-    return [[batch[c["batch"]], system[c["system"]], *(c[f] for f in fields)] for c in report["country_counts"]]
+    return [[batch[c["batch"]], system[c["system"]], *(count(c, f) for f in fields)] for c in report["country_counts"]]
 
 
 def read_page(path, report):
@@ -133,7 +140,7 @@ def report_text(report, entry):
         counts.setdefault((c["system"], c["batch"]), []).append(c)
 
     def total(field, system, batches, country=None):
-        return sum(c[field] for b in batches for c in counts.get((system, b), []) if country in (None, c["country"]))
+        return sum(count(c, field) for b in batches for c in counts.get((system, b), []) if country in (None, c["country"]))
 
     names = [g["name"] for g in entry["geocoders"]]
     batches = [b for b in report["batches"] if any((n, b["id"]) in counts for n in names)]
@@ -143,7 +150,7 @@ def report_text(report, entry):
     located = [b["id"] for b in batches if b["reference"] != "none"]
     shared = [b["id"] for b in batches if all((n, b["id"]) in counts for n in names)]  # like with like
     listed = lambda ids: ", ".join(source[i] for i in ids)
-    names.sort(key=lambda n: -total("within_100m", n, located) if located else -total("house_level", n, shared))
+    names.sort(key=lambda n: -total("within_100m", n, located) if located else -total("house_match", n, shared))
 
     def by_country(title, about, field, of, ids):
         codes = {c["country"] for c in report["country_counts"] if c["country"]}
@@ -180,15 +187,15 @@ def report_text(report, entry):
     if shared:
         rows = []
         for n in names:
-            size, found, house = (total(f, n, shared) for f in ("counted", "answered", "house_level"))
+            size, found, house = (total(f, n, shared) for f in ("counted", "answered", "house_match"))
             rows.append([n, share(house, size), share(found - house, size), share(size - found, size)])
         out += ["## Match the geocoder reports",
-                "Shares of all addresses. House match is the geocoder's own claim to have found the exact house, and isn't checked. "
+                "Shares of all addresses. House match is the geocoder's own claim to have found the house. " + HOUSE_NUMBERS +
                 f"Sources: {listed(shared)}.",
                 table(["Geocoder", "House match", "Broader match", "No answer"], rows)]
     if len(batches) > 1:
         out += ["House match, by source:", table(["Geocoder", *source.values()],
-                [[n, *(share(total("house_level", n, [i]), total("counted", n, [i])) for i in source)] for n in names])]
+                [[n, *(share(total("house_match", n, [i]), total("counted", n, [i])) for i in source)] for n in names])]
     times = {t["system"]: [t["p50_ms"], t["p90_ms"], t["p99_ms"]] for t in report["latency"]}
     for a in report["accuracy"] if len(batches) == 1 else []:
         times.setdefault(a["system"], [a["latency_p50_ms"], a["latency_p90_ms"], a["latency_p99_ms"]])
@@ -209,7 +216,7 @@ def index_text(results):
            "They may be on different addresses, so compare geocoders within one report. "
            f"The same list as data: {URL}index.json",
            "Within 100 m: answers within 100 m of the source's own location, as a share of all addresses that have one. "
-           "House match: answers the geocoder says are for the exact house, as a share of all addresses. This is its own claim, not checked."]
+           "House match: answers the geocoder says are for the house, as a share of all addresses. " + HOUSE_NUMBERS.strip()]
     for r in results:
         size = "standard benchmark, " if r["standard"] else ""
         out += [f"## {r['date']}: {', '.join(g['name'] for g in r['geocoders'])}",
@@ -229,14 +236,14 @@ def add_text(page, text, href):
 def geocoder(report, system):
     """One geocoder's counts, over every source and country in the report."""
     rows = [c for c in report["country_counts"] if c["system"] == system["name"]]
-    total = lambda field: sum(c[field] for c in rows)
+    total = lambda field: sum(count(c, field) for c in rows)
     return {
         "name": system["name"],
         "adapter": system["adapter"],
         "version": system["version"],
         "scored": total("counted"),
         "answered": total("answered"),
-        "house": total("house_level"),
+        "house": total("house_match"),
         "located": total("with_reference"),
         "located_answered": total("answered_with_reference"),
         "within_100m": total("within_100m"),
